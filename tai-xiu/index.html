@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thử nghiệm: Tài xỉu 3 xúc xắc</title>
+<title>Tài Xỉu</title>
 <meta name="claude:search" content="Trò chơi thử nghiệm tài xỉu ba xúc xắc 3D sắp xếp hình tam giác, đặt cược bằng chip, xúc xắc được tung và xoay, hàng kết quả dạng hạt, lịch sử phiên, tự động chạy 30 lượt cho từng mức cược và mô phỏng để kiểm tra biên lợi nhuận.">
 <style>
 *{box-sizing:border-box}
@@ -95,11 +95,22 @@ th{color:#b8a27a;font-weight:500}
 .mhead{display:flex;justify-content:space-between;align-items:center;color:#ffe08a;font-weight:800;font-size:17px;margin-bottom:6px}
 .mbox canvas{display:block;width:100%;height:auto;background:#1a1208;border-radius:8px;margin-top:8px}
 .clab{color:#b8a27a;font-size:13px;margin-top:8px}
+/* Giao diện bản chơi: son đỏ, vàng đồng, ẩn tab thống kê và công cụ thử nghiệm */
+body{background:#2a0c08;color:#f6ecd4}
+.board{background:linear-gradient(#c8332a,#6e1410 55%,#a52a22);outline:3px double #e0b04a;outline-offset:-10px}
+.inner{background:radial-gradient(ellipse at 50% 35%,#5a1a12,#1e0807 70%)}
+.balbox,.ico{border-color:#e0b04a;background:#4a1410;color:#f5d37a}
+.balbox{background:linear-gradient(#2a0c08,#4a1410)}
+.panel{background:linear-gradient(#a52a22,#4a1410);border-color:#e0b04a}
+.center{border-color:#e0b04a;background:radial-gradient(circle at 50% 40%,#7a2219,#2a0c08 70%)}
+.btn{border-color:#e0b04a;background:linear-gradient(#7a2219,#4a1410);color:#f5d37a}
+.btn.bet{background:linear-gradient(#f0c24a,#a8701a);color:#2a0c08}
+.tabs,#tabStats{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>Thử nghiệm: Tài xỉu 3 xúc xắc</h1>
+  <h1>Tài Xỉu</h1>
   <p class="sub">Ba xúc xắc, tổng 11 đến 17 là <b>Tài</b>, tổng 4 đến 10 là <b>Xỉu</b>. Ba viên giống nhau (bộ ba) thì nhà cái thắng cả hai cửa. Thắng nhận lại gấp đôi tiền cược.</p>
 
   <nav class="tabs">
