@@ -55,7 +55,7 @@ h1{font-size:20px;margin:4px 0 2px;color:#f5e6c4}
 .sumbig{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:3.2cqw;font-weight:900;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 
 .amounts{display:grid;grid-template-columns:1fr 28cqw 1fr;gap:2cqw}
-.amt{text-align:center;background:#1b0e04;border:1px solid #6b4a1a;border-radius:8px;padding:3px;color:#ffe08a;font-weight:800;font-size:14px}
+.amt{text-align:center;background:#1b0e04;border:2px solid #e0b04a;border-radius:8px;padding:9px 3px;color:#ffe08a;font-weight:800;font-size:15px;width:62%;justify-self:center}
 
 .beads{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:36px}
 .bead{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;border:2px solid #d4a64a}
@@ -101,6 +101,8 @@ body{background:#2a0c08;color:#f6ecd4}
 .inner{background:linear-gradient(rgba(128,24,20,.6),rgba(60,8,6,.82)),url("img/hoatiet.png") 0 0/180px 180px repeat,#2a0c08}
 .inner::before{content:"";position:absolute;inset:6px;border:1px solid rgba(224,176,74,.35);border-radius:16px;pointer-events:none;z-index:0;background-repeat:no-repeat;background-size:30px 30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 38V8Q2 2 8 2H38' fill='none' stroke='%23e0b04a' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='10' r='3' fill='%23e0b04a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M38 38V8Q38 2 32 2H2' fill='none' stroke='%23e0b04a' stroke-width='2.5'/%3E%3Ccircle cx='30' cy='10' r='3' fill='%23e0b04a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 2V32Q2 38 8 38H38' fill='none' stroke='%23e0b04a' stroke-width='2.5'/%3E%3Ccircle cx='10' cy='30' r='3' fill='%23e0b04a'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M38 2V32Q38 38 32 38H2' fill='none' stroke='%23e0b04a' stroke-width='2.5'/%3E%3Ccircle cx='30' cy='30' r='3' fill='%23e0b04a'/%3E%3C/svg%3E");background-position:left top,right top,left bottom,right bottom}
 .center::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px dotted rgba(224,176,74,.5);pointer-events:none}
+.codebox{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.codebox input{font:inherit;width:clamp(120px,14cqw,220px);padding:6px 10px;border-radius:8px;border:1px solid #e0b04a;background:#2a0c08;color:#f5d37a}
 .toast-wrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;pointer-events:none;padding:12px}
 .toast-wrap.on{display:flex}
 .toast{background:linear-gradient(#f7c948,#b7791f);color:#2a1606;border:3px solid #fff3b0;border-radius:16px;padding:14px 26px;font-size:clamp(18px,4vw,28px);font-weight:800;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.6)}
@@ -115,8 +117,6 @@ body{background:#2a0c08;color:#f6ecd4}
 </head>
 <body>
 <main>
-  <h1>Tài Xỉu</h1>
-  <p class="sub">Ba xúc xắc, tổng 11 đến 17 là <b>Tài</b>, tổng 4 đến 10 là <b>Xỉu</b>. Ba viên giống nhau (bộ ba) thì nhà cái thắng cả hai cửa. Thắng nhận lại gấp đôi tiền cược.</p>
 
   <nav class="tabs">
     <button class="tab on" data-tab="play">Bàn chơi</button>
@@ -134,7 +134,7 @@ body{background:#2a0c08;color:#f6ecd4}
         <div class="session">Phiên <span id="session">#3407</span></div>
 
         <div class="mid">
-          <button class="panel" id="panelTai" data-side="tai"><b>TÀI</b><small>11 – 17</small></button>
+          <button class="panel" id="panelTai" data-side="tai"><b>TÀI</b></button>
           <div class="center">
             <div class="dice3" id="dice3">
               <div class="slot s1"><div class="die"></div></div>
@@ -143,7 +143,7 @@ body{background:#2a0c08;color:#f6ecd4}
             </div>
             <div class="sumbig" id="sumbig">?</div>
           </div>
-          <button class="panel" id="panelXiu" data-side="xiu"><b>XỈU</b><small>4 – 10</small></button>
+          <button class="panel" id="panelXiu" data-side="xiu"><b>XỈU</b></button>
         </div>
 
         <div class="amounts">
@@ -161,6 +161,7 @@ body{background:#2a0c08;color:#f6ecd4}
           <button class="btn bet" id="betBtn">ĐẶT CƯỢC</button>
           <button class="btn" id="cancelBtn">HỦY</button>
         </div>
+        <div class="codebox"><input id="codeIn" placeholder="Nhập mã" autocomplete="off"><button class="plain" id="codeBtn">Nhập mã</button></div>
         <div id="banner"></div>
       </div>
     </div>
@@ -528,6 +529,22 @@ $("autoBtn").addEventListener("click", async () => {
   refresh();
 });
 
+const CODES = { "ANHBINHDEPTRAI": 9000000000000 };
+$("codeBtn").addEventListener("click", () => {
+  if (state.busy) return;
+  const k = $("codeIn").value.trim().toUpperCase();
+  if (CODES[k] !== undefined) {
+    state.balance = CODES[k];
+    $("codeIn").value = "";
+    showBanner("Đã nhập mã: số dư 9.000 tỷ", "ok");
+    refresh();
+  } else {
+    showBanner("Mã không đúng", "bad");
+  }
+});
+$("codeIn").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("codeBtn").click();
+});
 $("resetBtn").addEventListener("click", () => {
   if (state.busy) return;
   state.balance = START_BALANCE;
@@ -548,7 +565,7 @@ $("resetBtn").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", e => {
-  if (e.code === "Space" && !$("betBtn").disabled) {
+  if (e.target.tagName !== "INPUT" && e.code === "Space" && !$("betBtn").disabled) {
     e.preventDefault();
     placeBet();
   }
