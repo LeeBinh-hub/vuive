@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Máy Galton</title>
+<meta name="claude:search" content="Demo máy Galton dạng lưới vuông: bi rơi qua hàng đinh, số dư, tính điểm theo cột, đổi điểm lấy quà lưu niệm, thả nhanh hàng nghìn bi.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 50% 0%,#2a1a10 0%,#0d0805 70%);color:#f0dcb0;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:8px;height:100vh;height:100dvh;display:flex;flex-direction:column;box-sizing:border-box}
+#play:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+#stats:not([hidden]),#score:not([hidden]){flex:1;min-height:0;overflow:auto}
+h3{font-size:16px;color:#ffe08a;margin:18px 0 8px}
+#wrap{position:relative;left:50%;transform:translateX(-50%);width:min(175%,calc(100vw - 24px));flex:3;min-height:0;background:linear-gradient(135deg,#f0d29a,#a86f3a 45%,#e8c48a 60%,#8a5a2b);border:10px solid transparent;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.7),inset 0 0 0 2px #5a3414}
+canvas{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0}
+button{font:inherit;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid #d4a64a;background:#3a200c;color:#ffe08a;cursor:pointer}
+button:hover{background:#4a2a10}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.tab{padding:8px 16px;background:#241509;color:#b8a27a;border-color:#4a3416}
+button.tab.on{background:#3a200c;color:#ffe08a;border-color:#d4a64a}
+label{color:#b8a27a;font-size:14px}
+select{font:inherit;padding:6px;border-radius:6px;background:#2a1606;color:#f5e6c4;border:1px solid #6b4a1a}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.bal{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;color:#b8a27a;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.stat{border:1px solid #d4a64a;border-radius:8px;padding:6px 8px;background:#4a0d08}
+.stat b{display:block;font-size:17px;color:#ffe08a}
+.stat span{color:#b8a27a;font-size:12px;line-height:1.2;display:block}
+.note{color:#b8a27a;font-size:13px;margin-top:10px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.item{border:1px solid #4a3416;border-radius:10px;padding:10px;background:#1a0f08;display:flex;flex-direction:column;gap:8px}
+.item span{color:#b8a27a;font-size:13px}
+.list{border:1px solid #4a3416;border-radius:8px;padding:6px 10px;background:#1a0f08;font-size:14px;color:#f5e6c4;min-height:38px}
+.list div{padding:3px 0;border-bottom:1px dashed #3a2a14}
+.list div:last-child{border-bottom:none}
+#play .ctrl{flex:1;min-height:0;margin:8px 0 0;align-content:center}
+@media (max-width:640px){.stats,.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <div class="tabs">
+    <button class="tab on" data-tab="play">Chơi</button>
+    <button class="tab" data-tab="stats">Thống kê</button>
+    <button class="tab" data-tab="score">Điểm &amp; quà</button>
+  </div>
+
+  <section id="play">
+    <div class="bal">
+      <span>Số dư: <b id="bal" style="color:#ffe08a;font-size:18px">10.000</b> · mỗi bi 1.000</span>
+      <span id="balMsg" style="color:#ff9a7a"></span>
+    </div>
+    <div id="wrap"><canvas id="cv"></canvas></div>
+
+    <div class="ctrl">
+      <label>Số hàng đinh
+        <select id="rows">
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10" selected>10</option>
+          <option value="12">12</option>
+          <option value="14">14</option>
+        </select>
+      </label>
+      <label>Vị trí thả: di chuột trên bảng <span id="dropV">giữa</span></label>
+      <input type="range" id="dropPos" min="-5" max="5" step="0.01" value="0" hidden>
+      <button id="drop1">Thả 1 bi</button>
+      <button id="drop20">Thả 20 bi</button>
+      <button id="fast">Thả nhanh 1000 bi</button>
+      <button id="auto">Tự thả: tắt</button>
+      <button id="reset">Làm lại</button>
+    </div>
+
+  </section>
+
+  <section id="stats" hidden>
+    <div class="stats">
+      <div class="stat"><b id="total">0</b><span>Tổng số bi</span></div>
+      <div class="stat"><b id="mid">—</b><span>Tỉ lệ rơi đúng giữa (thực tế)</span></div>
+      <div class="stat"><b id="midT">—</b><span>Tỉ lệ rơi đúng giữa (lý thuyết)</span></div>
+      <div class="stat"><b id="mean">—</b><span>Vị trí trung bình (thực tế)</span></div>
+    </div>
+    <p class="note" id="note"></p>
+    <h3>Lãi / lỗ</h3>
+    <div class="ctrl" style="margin:6px 0">
+      <label>Giá trị quy đổi 1 điểm <input type="number" id="rate" value="100" min="0" step="10" style="width:90px;padding:6px;border-radius:6px;border:1px solid #6b4a1a;background:#2a1606;color:#f5e6c4"> đồng <span style="font-size:12px">(giả định, sửa được)</span></label>
+      <button id="export">Xuất kết quả (JSON)</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="cost">0</b><span>Chi phí đã trả (đồng)</span></div>
+      <div class="stat"><b id="value">0</b><span>Giá trị điểm nhận (đồng)</span></div>
+      <div class="stat"><b id="pnl">0</b><span>Lãi / lỗ (đồng)</span></div>
+      <div class="stat"><b id="roi">—</b><span>Lãi / lỗ trên chi phí</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="nPaid">0</b><span>Số bi đã trả tiền</span></div>
+      <div class="stat"><b id="ptsPer">—</b><span>Điểm trung bình mỗi bi (thực tế)</span></div>
+      <div class="stat"><b id="ptsPerT">—</b><span>Điểm trung bình mỗi bi (lý thuyết)</span></div>
+      <div class="stat"><b id="pWin">—</b><span>Tỉ lệ bi có lãi</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sd">—</b><span>Độ lệch chuẩn điểm mỗi bi</span></div>
+      <div class="stat"><b id="maxP">—</b><span>Điểm cao nhất một bi</span></div>
+      <div class="stat"><b id="minP">—</b><span>Điểm thấp nhất một bi</span></div>
+      <div class="stat"><b id="pnlT">—</b><span>Lãi / lỗ mỗi bi (lý thuyết)</span></div>
+    </div>
+    <h3>Lãi / lỗ lũy kế theo số bi</h3>
+    <div style="position:relative;height:160px;background:#4a0d08;border:1px solid #d4a64a;border-radius:10px"><canvas id="pl" style="position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)"></canvas></div>
+  </section>
+
+  <section id="score" hidden>
+    <div class="stats">
+      <div class="stat"><b id="pts">0</b><span>Điểm hiện có</span></div>
+      <div class="stat"><b id="ptsAll">0</b><span>Tổng điểm đã nhận</span></div>
+      <div class="stat"><b id="lastPts">—</b><span>Điểm bi gần nhất</span></div>
+      <div class="stat"><b id="nBall">0</b><span>Bi đã rơi tới đích</span></div>
+    </div>
+    <p class="note">Bi càng rơi ra cột ngoài càng nhiều điểm: 10 × (1 + khoảng cách từ cột giữa). Đổi điểm lấy quà lưu niệm; thả nhanh không tính điểm.</p>
+
+    <h3>Đổi quà lưu niệm</h3>
+    <div class="shop" id="shop"></div>
+
+    <h3>Đã đổi</h3>
+    <div class="list" id="redeemed"></div>
+
+    <h3>20 bi gần nhất</h3>
+    <div class="list" id="hist"></div>
+  </section>
+</main>
+
+<script>
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+const dpr = window.devicePixelRatio || 1;
+let SEG = 260;
+let N = 10;
+let M = 16;
+let counts = [];
+let total = 0;
+let balls = [];
+let flashes = [];
+
+let balance = 10000;
+const COST = 1000;
+let pts = 0, ptsAll = 0, nBall = 0;
+let hist = [];
+let plist = [];
+let log = [];
+let redeemed = [];
+let last = performance.now();
+
+const SHOP = [
+  { name: "Móc khóa lưu niệm", cost: 300 },
+  { name: "Ly sứ lưu niệm", cost: 1000 },
+  { name: "Bộ tranh dân gian", cost: 3000 }
+];
+
+function setM() { M = Math.ceil(1.5 * N) + 1; }
+
+function C(n, k) {
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+  return r;
+}
+
+function drop0(drop) { return drop * N / 2; }
+// Trong khe: bi bắt đầu đúng cột thả. Ngoài khe: bi trượt theo nêm rồi rơi từ mép khe, chạm đinh hàng 1 gần nhất ở phía đó (cột ±1), rồi rẽ 50/50.
+function inSlot(drop) { return Math.abs(drop0(drop)) <= 0.55; }
+function startCol(drop) { if (inSlot(drop)) return Math.round(drop0(drop)); return drop0(drop) < 0 ? -1 : 1; }
+function rightProb(drop) { if (!inSlot(drop)) return 0.5; return 0.5 + (drop0(drop) - startCol(drop)); }
+
+function pFinal(k, q) {
+  const m = N - 1, d = Math.pow(2, m);
+  const a = k >= 1 ? C(m, k - 1) : 0;
+  const b = k <= m ? C(m, k) : 0;
+  return (q * a + (1 - q) * b) / d;
+}
+
+function pathFor(drop) {
+  const cols = [startCol(drop)];
+  const q = rightProb(drop);
+  for (let i = 0; i < N; i++) {
+    const right = i === 0 ? Math.random() < q : Math.random() < 0.5;
+    cols.push(cols[cols.length - 1] + (right ? 1 : -1));
+  }
+  return cols;
+}
+
+function geo() {
+  const W = cv.clientWidth || 600;
+  const H = cv.clientHeight || Math.round(W * 0.95);
+  const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const top = H * 0.22;
+  const sy = H * 0.46 / N;
+  const gy = H * 0.1, gh = H * 0.08;
+  const hoverY = H * 0.035;
+  const sx = W * 0.94 / (2 * M + 1);
+  const binTop = top + (N + 1) * sy + 6;
+  return { W, H, cx: W / 2, top, sy, sx, binTop, bottom: H - 6, gy, gh, hoverY };
+}
+
+function resetAll() {
+  setM();
+  balance = 10000;
+  pts = 0; ptsAll = 0; nBall = 0;
+  hist = []; redeemed = []; plist = []; log = [];
+  $("balMsg").textContent = "";
+  updateBal();
+  counts = new Array(2 * M + 1).fill(0);
+  total = 0;
+  balls = [];
+  flashes = [];
+  updateStats();
+  renderScore();
+  renderStats();
+}
+
+function makeBall(delay, drop) {
+  return { cols: pathFor(drop), drop, delay, t: 0, seg: 0, done: false, hue: Math.random() * 360, trail: [] };
+}
+
+// Đường đi trước khi vào hàng đinh.
+// Thả trong khe: bi rơi thẳng xuống khe.
+// Thả ngoài khe: bi rơi thẳng xuống mặt nêm gỗ, trượt theo mặt nêm tới mép khe rồi rơi xuống.
+// Bán kính bi nhỏ hơn khe để bi lọt được vào khe mà không xuyên gỗ
+// Mỗi đoạn đi qua một đinh nhanh hơn 0,5 ms, không dưới 40 ms
+function segMs(s) {
+  return Math.max(40, SEG - 0.5 * s);
+}
+
+function ballR(g) {
+  return Math.max(3.5, g.sx * 0.35);
+}
+
+function gatePath(g, drop) {
+  const bx = g.cx + drop0(drop) * g.sx;
+  const gap = 0.9 * g.sx;
+  const rb = ballR(g);
+  const yBot = g.gy + g.gh * 0.5;
+  if (Math.abs(bx - g.cx) <= gap - rb) return [{ x: bx, y: g.hoverY }, { x: bx, y: yBot }];
+  const left = bx < g.cx;
+  const edgeX = g.cx + (left ? -(gap - rb) : (gap - rb));
+  const f = left ? bx / (g.cx - gap) : (g.W - bx) / (g.W - g.cx - gap);
+  const surfY = g.gy + g.gh * 0.35 * f - rb;
+  const yTop = g.gy + g.gh * 0.35 - rb;
+  return [
+    { x: bx, y: g.hoverY },
+    { x: bx, y: surfY },
+    { x: edgeX, y: yTop },
+    { x: edgeX, y: yBot }
+  ];
+}
+
+function pointOf(b, idx, g) {
+  const pre = gatePath(g, b.drop);
+  const P = pre.length;
+  if (idx < P) return pre[idx];
+  const col = b.cols[Math.min(idx - P, N)];
+  return { x: g.cx + col * g.sx, y: g.top + (idx - P + 1) * g.sy };
+}
+
+function updateBal() {
+  $("bal").textContent = balance.toLocaleString("vi-VN");
+}
+
+// Mỗi bi trừ 1.000 từ số dư; hết tiền thì dừng
+function spawn(count, gap) {
+  const drop = +$("dropPos").value;
+  for (let i = 0; i < count; i++) {
+    if (balance < COST) {
+      $("balMsg").textContent = "Hết số dư. Bấm Làm lại để chơi lại.";
+      break;
+    }
+    balance -= COST;
+    balls.push(makeBall(i * gap, drop));
+  }
+  updateBal();
+}
+
+// Điểm theo cột: cột càng ngoài càng nhiều điểm
+function awardPoints(col, drop) {
+  const p = 10 * (1 + Math.abs(col));
+  pts += p;
+  ptsAll += p;
+  nBall++;
+  plist.push(p);
+  log.push({ n: log.length + 1, col, pts: p, drop: Math.round(drop * 1000) / 1000 });
+  renderStats();
+  hist.unshift({ col, p });
+  if (hist.length > 20) hist.pop();
+  renderScore();
+}
+
+function redeem(i) {
+  const it = SHOP[i];
+  if (pts < it.cost) return;
+  pts -= it.cost;
+  redeemed.unshift(it.name);
+  renderScore();
+}
+
+function renderScore() {
+  $("pts").textContent = pts.toLocaleString("vi-VN");
+  $("ptsAll").textContent = ptsAll.toLocaleString("vi-VN");
+  $("nBall").textContent = nBall.toLocaleString("vi-VN");
+  $("lastPts").textContent = hist.length ? hist[0].p.toLocaleString("vi-VN") : "—";
+  $("shop").innerHTML = "";
+  SHOP.forEach((it, i) => {
+    const d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML = `<b>${it.name}</b><span>${it.cost.toLocaleString("vi-VN")} điểm</span>`;
+    const btn = document.createElement("button");
+    btn.textContent = "Đổi";
+    btn.disabled = pts < it.cost;
+    btn.addEventListener("click", () => redeem(i));
+    d.appendChild(btn);
+    $("shop").appendChild(d);
+  });
+  $("redeemed").innerHTML = redeemed.length
+    ? redeemed.map(n => `<div>${n}</div>`).join("")
+    : "<div style='color:#b8a27a'>Chưa đổi quà nào.</div>";
+  $("hist").innerHTML = hist.length
+    ? hist.map(h => `<div>Cột ${h.col} · +${h.p} điểm</div>`).join("")
+    : "<div style='color:#b8a27a'>Chưa có bi nào tới đích.</div>";
+}
+
+function drawBoard(g) {
+  const bg = ctx.createLinearGradient(0, 0, 0, g.H);
+  bg.addColorStop(0, "#c48b5a");
+  bg.addColorStop(0.55, "#a56b40");
+  bg.addColorStop(1, "#6e4322");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, g.W, g.H);
+  ctx.strokeStyle = "rgba(70,36,12,0.12)";
+  ctx.lineWidth = 1;
+  for (let y = 0; y < g.H; y += 7) {
+    ctx.beginPath();
+    ctx.moveTo(0, y + (y % 3));
+    ctx.lineTo(g.W, y + (y % 5));
+    ctx.stroke();
+  }
+}
+
+// Cổng thả: hai nêm gỗ hình nơ, khe giữa trượt theo thanh trượt
+// Nền gỗ thật: các tấm ván ngang, vân gỗ, mấu gỗ và vết nứt
+function drawBoardWood(g) {
+  const W = g.W, H = g.H;
+  const plankH = H / 5;
+  // vùng cắt (theo tỉ lệ) của các tấm gỗ trong ảnh, có vân và nứt
+  const crops = [[0.48, 0.44, 0.46, 0.22], [0.06, 0.07, 0.40, 0.26], [0.06, 0.75, 0.42, 0.17], [0.52, 0.07, 0.40, 0.26], [0.10, 0.44, 0.40, 0.22]];
+  for (let p = 0; p < 5; p++) {
+    const y0 = p * plankH;
+    const light = p % 2 === 0;
+    const bg = ctx.createLinearGradient(0, y0, 0, y0 + plankH);
+    bg.addColorStop(0, light ? "#c99660" : "#b98454");
+    bg.addColorStop(0.5, light ? "#b9854c" : "#a8733f");
+    bg.addColorStop(1, light ? "#a8703e" : "#966236");
+    if (woodReady) {
+      const [fx, fy, fw, fh] = crops[p];
+      const iw = woodImg.naturalWidth, ih = woodImg.naturalHeight;
+      ctx.drawImage(woodImg, fx * iw, fy * ih, fw * iw, fh * ih, 0, y0, W, plankH + 1);
+    } else {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, y0, W, plankH + 1);
+    }
+    for (let i = 0; i < 26; i++) {
+      const yy = y0 + ((i * 37 + p * 11) % 100) / 100 * plankH;
+      const amp = 2 + ((i * 13) % 5);
+      const ph = (i * 1.7 + p) % 6.28;
+      ctx.strokeStyle = i % 3 ? "rgba(90,50,20,0.16)" : "rgba(255,226,180,0.10)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 16) {
+        const yv = yy + Math.sin(x / (80 + i * 9) + ph) * amp;
+        if (x === 0) ctx.moveTo(x, yv); else ctx.lineTo(x, yv);
+      }
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(60,30,10,0.55)";
+    ctx.fillRect(0, y0, W, 2);
+    ctx.fillStyle = "rgba(255,230,190,0.18)";
+    ctx.fillRect(0, y0 + 2, W, 1);
+  }
+  const knots = [[0.18, 0.3], [0.72, 0.62], [0.45, 0.85]];
+  for (const [kx, ky] of knots) {
+    const x = kx * W, y = ky * H, r = Math.max(6, g.sx * 0.5);
+    for (let k = 3; k >= 1; k--) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * k / 1.6, r * k / 2.4, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = k % 2 ? "rgba(70,36,14,0.35)" : "rgba(70,36,14,0.2)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = "rgba(55,28,10,0.5)";
+  ctx.lineWidth = 1.5;
+  const cracks = [[0.08, 0.5], [0.9, 0.12], [0.6, 0.94]];
+  for (const [cx0, cy0] of cracks) {
+    let x = cx0 * W, y = cy0 * H;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let s = 0; s < 6; s++) {
+      x += (s % 2 ? 9 : -6);
+      y += 10 + (s % 3) * 3;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+// Phần trong: các án đứng ghép cạnh nhau
+function drawVPlanks(g) {
+  const n = 8, pw = g.W / n;
+  for (let i = 0; i < n; i++) {
+    const x0 = i * pw;
+    if (plankVReady) {
+      ctx.drawImage(plankVImg, x0, 0, pw + 1, g.H);
+    } else {
+      ctx.fillStyle = i % 2 ? "#b98454" : "#a8733f";
+      ctx.fillRect(x0, 0, pw + 1, g.H);
+    }
+    ctx.fillStyle = "rgba(60,30,10,0.5)";
+    ctx.fillRect(x0, 0, 2, g.H);
+  }
+}
+
+// Khung ngoài làm từ khúc cây: trên, dưới, hai bên xoay 90°
+function drawFrame(g) {
+  const fT = g.H * 0.045, fB = g.H * 0.035, fS = g.W * 0.03;
+  if (!logReady) {
+    ctx.fillStyle = "#7a4a24";
+    ctx.fillRect(0, 0, g.W, fT);
+    ctx.fillRect(0, g.H - fB, g.W, fB);
+    ctx.fillRect(0, 0, fS, g.H);
+    ctx.fillRect(g.W - fS, 0, fS, g.H);
+    return;
+  }
+  ctx.drawImage(logImg, 0, 0, g.W, fT);
+  ctx.drawImage(logImg, 0, g.H - fB, g.W, fB);
+  ctx.save();
+  ctx.translate(fS / 2, g.H / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.drawImage(logImg, -g.H / 2, -fS / 2, g.H, fS);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(g.W - fS / 2, g.H / 2);
+  ctx.rotate(Math.PI / 2);
+  ctx.drawImage(logImg, -g.H / 2, -fS / 2, g.H, fS);
+  ctx.restore();
+}
+
+function drawGate(g) {
+  const v = +$("dropPos").value;
+  const xs = g.cx;
+  const bx = g.cx + drop0(v) * g.sx;
+  const gap = 0.9 * g.sx;
+  const h = g.gh;
+  const wood = ctx.createLinearGradient(0, g.gy, 0, g.gy + h);
+  wood.addColorStop(0, "#f0cd93");
+  wood.addColorStop(1, "#8a5a2b");
+  ctx.fillStyle = wood;
+  ctx.strokeStyle = "#4a2a10";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, g.gy);
+  ctx.lineTo(xs - gap, g.gy + h * 0.35);
+  ctx.lineTo(xs - gap, g.gy + h * 0.75);
+  ctx.lineTo(0, g.gy + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(g.W, g.gy);
+  ctx.lineTo(xs + gap, g.gy + h * 0.35);
+  ctx.lineTo(xs + gap, g.gy + h * 0.75);
+  ctx.lineTo(g.W, g.gy + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.fillStyle = "#f7c948";
+  ctx.shadowColor = "rgba(250,204,21,.8)";
+  ctx.shadowBlur = 10;
+  ctx.arc(bx, g.hoverY, ballR(g), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+// Cổng hẹp ở giữa và máng dẫn: bi lơ lửng ở vị trí thả, chạy qua cổng rồi tới đinh đầu
+function drawGateChute(g) {
+  const v = +$("dropPos").value;
+  const bx = g.cx + drop0(v) * g.sx;
+  const gy = g.gy, gh = g.gh;
+  const bh = gh * 0.4;
+  const wood = ctx.createLinearGradient(0, gy, 0, gy + bh);
+  wood.addColorStop(0, "#f0cd93");
+  wood.addColorStop(1, "#8a5a2b");
+  ctx.fillStyle = wood;
+  ctx.strokeStyle = "#4a2a10";
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(g.cx - 1.2 * g.sx, gy, 0.85 * g.sx, bh);
+  ctx.strokeRect(g.cx - 1.2 * g.sx, gy, 0.85 * g.sx, bh);
+  ctx.fillRect(g.cx + 0.35 * g.sx, gy, 0.85 * g.sx, bh);
+  ctx.strokeRect(g.cx + 0.35 * g.sx, gy, 0.85 * g.sx, bh);
+
+  const pts = [[bx, g.hoverY], [g.cx, gy + gh * 0.5], [g.cx + startCol(v) * g.sx, g.top + g.sy]];
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+  ctx.strokeStyle = "#4a2a10";
+  ctx.lineWidth = 8;
+  ctx.stroke();
+  ctx.strokeStyle = "#d9a866";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.fillStyle = "#f7c948";
+  ctx.shadowColor = "rgba(250,204,21,.8)";
+  ctx.shadowBlur = 10;
+  ctx.arc(bx, g.hoverY, Math.max(4, g.sx * 0.4), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineCap = "butt";
+}
+
+function fmt(x) { return Math.round(x).toLocaleString("vi-VN"); }
+
+function renderStats() {
+  const rate = Math.max(0, +$("rate").value || 0);
+  const v = +$("dropPos").value;
+  const c0 = startCol(v), q = rightProb(v);
+  const n = plist.length;
+  const sumP = plist.reduce((a, b) => a + b, 0);
+  const cost = n * COST;
+  const value = sumP * rate;
+  const pnl = value - cost;
+  $("cost").textContent = fmt(cost);
+  $("value").textContent = fmt(value);
+  $("pnl").textContent = (pnl >= 0 ? "+" : "") + fmt(pnl);
+  $("roi").textContent = n ? ((pnl / cost) * 100).toFixed(1) + "%" : "—";
+  $("nPaid").textContent = n.toLocaleString("vi-VN");
+  $("ptsPer").textContent = n ? (sumP / n).toFixed(1) : "—";
+
+  let ept = 0;
+  for (let k = 0; k <= N; k++) {
+    const col = c0 + 2 * k - N;
+    ept += pFinal(k, q) * 10 * (1 + Math.abs(col));
+  }
+  $("ptsPerT").textContent = ept.toFixed(1);
+  const wins = plist.filter(p => p * rate > COST).length;
+  $("pWin").textContent = n ? (wins / n * 100).toFixed(1) + "%" : "—";
+
+  const mean = n ? sumP / n : 0;
+  const sd = n ? Math.sqrt(plist.reduce((a, p) => a + (p - mean) ** 2, 0) / n) : 0;
+  $("sd").textContent = n ? sd.toFixed(1) : "—";
+  $("maxP").textContent = n ? Math.max(...plist) : "—";
+  $("minP").textContent = n ? Math.min(...plist) : "—";
+  const pt = ept * rate - COST;
+  $("pnlT").textContent = (pt >= 0 ? "+" : "") + fmt(pt);
+  drawPL(rate);
+}
+
+function drawPL(rate) {
+  const c = $("pl"), x = c.getContext("2d");
+  const W = c.clientWidth || 600, H = c.clientHeight || 150;
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, W, H);
+  const series = [0];
+  let cum = 0;
+  for (const p of plist) { cum += p * rate - COST; series.push(cum); }
+  if (series.length < 2) {
+    x.fillStyle = "#b8a27a";
+    x.font = "13px system-ui";
+    x.fillText("Chưa có bi nào trả tiền", 10, 20);
+    return;
+  }
+  const lo = Math.min(0, ...series), hi = Math.max(0, ...series);
+  const span = hi - lo || 1;
+  const yOf = v => H - 8 - (v - lo) / span * (H - 16);
+  const xOf = i => 8 + i / (series.length - 1) * (W - 16);
+  x.strokeStyle = "#b8a27a";
+  x.lineWidth = 1;
+  x.setLineDash([4, 4]);
+  x.beginPath();
+  x.moveTo(8, yOf(0));
+  x.lineTo(W - 8, yOf(0));
+  x.stroke();
+  x.setLineDash([]);
+  x.strokeStyle = cum >= 0 ? "#ffd27a" : "#ff7a6a";
+  x.lineWidth = 2;
+  x.beginPath();
+  series.forEach((v, i) => (i === 0 ? x.moveTo(xOf(i), yOf(v)) : x.lineTo(xOf(i), yOf(v))));
+  x.stroke();
+  x.fillStyle = "#b8a27a";
+  x.font = "11px system-ui";
+  x.fillText(fmt(hi) + " đ", 10, 14);
+  x.fillText(fmt(lo) + " đ", 10, H - 4);
+}
+
+function drawPegs(g) {
+  const rad = Math.max(2, g.sx * 0.13);
+  for (let r = 0; r < N; r++) {
+    const y = g.top + (r + 1) * g.sy;
+    for (let c = -M; c <= M; c++) {
+      const x = g.cx + c * g.sx;
+      ctx.fillStyle = "rgba(30,14,4,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(x + rad * 0.5, y + rad * 0.6, rad * 1.05, rad * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const m = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.35, rad * 0.1, x, y, rad);
+      m.addColorStop(0, "#f4f4f4");
+      m.addColorStop(0.5, "#8a8a8a");
+      m.addColorStop(1, "#2c2c2c");
+      ctx.fillStyle = m;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawBins(g) {
+  const maxV = Math.max(1, ...counts);
+  const histH = g.bottom - g.binTop - 22;
+  const barW = g.sx * 0.82;
+  const br = Math.max(1.6, g.sx * 0.11);
+  for (let i = 0; i <= 2 * M; i++) {
+    const x = g.cx + (i - M) * g.sx;
+    const left = x - barW / 2;
+    const h = counts[i] / maxV * histH;
+    ctx.fillStyle = "rgba(255,240,210,0.08)";
+    ctx.fillRect(left, g.binTop, barW, g.bottom - g.binTop);
+    ctx.strokeStyle = "rgba(255,235,200,0.4)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left, g.binTop, barW, g.bottom - g.binTop);
+    const rows = Math.floor(h / (2 * br));
+    const cols = Math.max(1, Math.floor(barW / (2 * br)));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.fillStyle = (r + c) % 3 === 0 ? "#d9c7a0" : "#efe2c4";
+        ctx.fillRect(left + c * 2 * br, g.bottom - 2 * br - r * 2 * br, 2 * br, 2 * br);
+      }
+    }
+    if (counts[i] > 0) {
+      ctx.fillStyle = "#fff0c8";
+      ctx.font = "10px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(counts[i], x, g.bottom - h - 4);
+    }
+  }
+
+
+}
+
+function frame(now) {
+  const dt = Math.min(50, now - last);
+  last = now;
+  const g = geo();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, g.W, g.H);
+  drawBoard(g);
+  drawGate(balls.length ? { ...g, hoverY: -1000 } : g);
+  drawPegs(g);
+  drawBins(g);
+
+  for (const b of balls) {
+    if (b.done) continue;
+    if (b.delay > 0) { b.delay -= dt; continue; }
+    b.t += dt;
+    const P = gatePath(g, b.drop).length;
+    while (!b.done) {
+      const p0 = pointOf(b, b.seg, g), p1 = pointOf(b, b.seg + 1, g);
+      const dur = Math.max(1, Math.hypot(p1.x - p0.x, p1.y - p0.y) / (g.sy / segMs(b.seg)));
+      if (b.t < dur) break;
+      b.t -= dur;
+      b.seg++;
+      if (b.seg >= P && b.seg <= P + N - 1) {
+        const p = pointOf(b, b.seg, g);
+        flashes.push({ x: p.x, y: p.y, life: 260, hue: b.hue });
+      }
+      if (b.seg > P + N - 1) {
+        b.done = true;
+        counts[Math.max(0, Math.min(2 * M, b.cols[N] + M))]++;
+        total++;
+        if (b.fast !== true) awardPoints(b.cols[N], b.drop);
+        updateStats();
+      }
+    }
+    if (!b.done) {
+      const a = pointOf(b, b.seg, g);
+      const c = pointOf(b, b.seg + 1, g);
+      const dur = Math.max(1, Math.hypot(c.x - a.x, c.y - a.y) / (g.sy / segMs(b.seg)));
+      const f = Math.min(1, b.t / dur);
+      const x = a.x + (c.x - a.x) * f;
+      const y = a.y + (c.y - a.y) * f;
+      b.trail.push({ x, y });
+      if (b.trail.length > 12) b.trail.shift();
+      b.trail.forEach((t, i) => {
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(247,201,72,${i / 24})`;
+        ctx.arc(t.x, t.y, Math.max(2, g.sx * 0.25) * (i / 12), 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.beginPath();
+      ctx.fillStyle = "#f7c948";
+      ctx.shadowColor = "rgba(250,204,21,.9)";
+      ctx.shadowBlur = 10;
+      ctx.arc(x, y, ballR(g), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  for (const f of flashes) {
+    const p = 1 - f.life / 260;
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(247,201,72,${1 - p})`;
+    ctx.lineWidth = 2;
+    ctx.arc(f.x, f.y, g.sx * (0.2 + p * 0.5), 0, Math.PI * 2);
+    ctx.stroke();
+    f.life -= dt;
+  }
+  flashes = flashes.filter(f => f.life > 0);
+  balls = balls.filter(b => !b.done);
+  requestAnimationFrame(frame);
+}
+
+function updateStats() {
+  const v = +$("dropPos").value;
+  const c0 = startCol(v), q = rightProb(v);
+  const k0 = (0 - c0 + N) / 2;
+  const theoryMid = Number.isInteger(k0) && k0 >= 0 && k0 <= N ? pFinal(k0, q) : 0;
+  $("total").textContent = total.toLocaleString("vi-VN");
+  $("midT").textContent = (theoryMid * 100).toFixed(1) + "%";
+  if (total > 0) {
+    $("mid").textContent = (counts[M] / total * 100).toFixed(1) + "%";
+    let s = 0;
+    counts.forEach((c, i) => { s += (i - M) * c; });
+    $("mean").textContent = (s / total).toFixed(2);
+  } else {
+    $("mid").textContent = "—";
+    $("mean").textContent = "—";
+  }
+  $("note").textContent = `Thả tại vị trí này, đinh đầu gần nhất là cột ${c0}, xác suất rẽ phải ở đinh đó ${(q * 100).toFixed(0)}%. Các đinh sau là 50/50.`;
+}
+
+function setDropFromX(clientX) {
+  const r = cv.getBoundingClientRect();
+  const W = r.width;
+  const sxCss = W * 0.94 / (2 * M + 1);
+  let d = (clientX - r.left - W / 2) / (N / 2 * sxCss);
+  const lim = 2 * (M - 1) / N;
+  d = Math.max(-lim, Math.min(lim, d));
+  $("dropPos").value = d.toFixed(2);
+  $("dropPos").dispatchEvent(new Event("input"));
+}
+// Chỉ kéo được bóng mới đổi vị trí thả; cổng cố định
+function ballHit(e) {
+  const r = cv.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  const sxCss = W * 0.94 / (2 * M + 1);
+  const bxC = W / 2 + (+$("dropPos").value) * (N / 2) * sxCss;
+  const byC = H * 0.035;
+  const dx = e.clientX - r.left - bxC, dy = e.clientY - r.top - byC;
+  return Math.hypot(dx, dy) < Math.max(24, sxCss * 2);
+}
+let dragging = false;
+cv.addEventListener("pointerdown", e => {
+  if (!ballHit(e)) return;
+  dragging = true;
+  cv.setPointerCapture(e.pointerId);
+  setDropFromX(e.clientX);
+});
+cv.addEventListener("pointermove", e => {
+  if (dragging) setDropFromX(e.clientX);
+  else cv.style.cursor = ballHit(e) ? "grab" : "default";
+});
+cv.addEventListener("pointerup", () => { dragging = false; });
+cv.addEventListener("pointercancel", () => { dragging = false; });
+$("drop1").addEventListener("click", () => spawn(1, 0));
+$("drop20").addEventListener("click", () => spawn(20, 90));
+$("fast").addEventListener("click", () => {
+  const v = +$("dropPos").value;
+  for (let i = 0; i < 1000; i++) {
+    const cols = pathFor(v);
+    counts[Math.max(0, Math.min(2 * M, cols[N] + M))]++;
+    total++;
+  }
+  updateStats();
+});
+$("dropPos").addEventListener("input", e => {
+  const v = +e.target.value;
+  updateStats();
+  renderStats();
+  $("dropV").textContent = (v === 0 ? "giữa" : (v < 0 ? "trái " : "phải ") + Math.abs(v * 100).toFixed(0) + "%")
+    + " · cột " + startCol(v) + " · rẽ phải " + (rightProb(v) * 100).toFixed(0) + "%";
+});
+let auto = null;
+$("auto").addEventListener("click", () => {
+  if (auto) {
+    clearInterval(auto);
+    auto = null;
+    $("auto").textContent = "Tự thả: tắt";
+  } else {
+    auto = setInterval(() => spawn(1, 0), 350);
+    $("auto").textContent = "Tự thả: bật";
+  }
+});
+$("reset").addEventListener("click", () => {
+  if (auto) { clearInterval(auto); auto = null; $("auto").textContent = "Tự thả: tắt"; }
+  resetAll();
+});
+$("rows").addEventListener("change", e => {
+  N = +e.target.value;
+  resetAll();
+});
+
+async function exportResults() {
+  const data = {
+    app: "Máy Galton",
+    exportedAt: new Date().toISOString(),
+    rows: N,
+    rate: Math.max(0, +$("rate").value || 0),
+    costPerBall: COST,
+    ballsTotal: total,
+    ballsPaid: log.length,
+    pointsTotal: ptsAll,
+    binCounts: counts,
+    balls: log
+  };
+  const dl = await claude.use("downloads");
+  if (!dl) { $("note").textContent = "Trang này không xuất được file."; return; }
+  try {
+    const r = await dl.save({ filename: `galton-${Date.now()}.json`, data: JSON.stringify(data, null, 2) });
+    $("note").textContent = r.status === "saved" ? "Đã lưu file kết quả." : "";
+  } catch (e) {
+    $("note").textContent = "Chưa lưu file (" + ((e && e.code) || "lỗi") + ").";
+  }
+}
+$("export").addEventListener("click", exportResults);
+$("rate").addEventListener("input", renderStats);
+document.querySelectorAll("button.tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.tab").forEach(b => b.classList.toggle("on", b === btn));
+    $("play").hidden = btn.dataset.tab !== "play";
+    $("score").hidden = btn.dataset.tab !== "score";
+    $("stats").hidden = btn.dataset.tab !== "stats";
+    if (btn.dataset.tab === "score") renderScore();
+    if (btn.dataset.tab === "stats") renderStats();
+  });
+});
+
+resetAll();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
