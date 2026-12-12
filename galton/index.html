@@ -9,14 +9,14 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;background:#1a0c05;color:#f0dcb0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 /* Ảnh giao diện làm nền; mọi phần tương tác đặt đè lên đúng vị trí trên ảnh */
-#stage{position:relative;width:min(100vw,calc(100vh * 941 / 1672));width:min(100vw,calc(100dvh * 941 / 1672));aspect-ratio:941/1672;background:url(/_blob/01340d852e2a746cce4b76802f2e4757) center/100% 100% no-repeat;overflow:hidden}
+#stage{position:relative;width:min(100vw,calc(100vh * 941 / 1672));width:min(100vw,calc(100dvh * 941 / 1672));aspect-ratio:941/1672;background:url(img/bg.png) center/100% 100% no-repeat;overflow:hidden}
 #board{position:absolute;left:17.9%;top:17.9%;width:64.6%;height:51.7%}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 button.hot{position:absolute;margin:0;padding:0;border:2px solid #e0b25a;border-radius:10px;background:linear-gradient(#c8362a,#7a1510);color:#ffe8a8;font:700 clamp(11px,2.2vw,18px) system-ui;text-shadow:0 1px 0 #4a0a06;box-shadow:inset 0 1px 0 rgba(255,220,140,.5),0 3px 0 #4a0a06;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
 button.hot:hover{filter:brightness(1.12)}
 button.hot:disabled{opacity:.4;cursor:not-allowed}
 button.tabbtn{background:transparent;border:none;box-shadow:none;color:transparent;border-radius:12px}
-button.skin{background:url(/_blob/ea533800abe2091df755181b5289c2b8) center/100% 100% no-repeat;border:none;box-shadow:none;border-radius:0;color:#ffe8a8;text-shadow:0 2px 0 #3a0a04}
+button.skin{background:url(img/btn_skin.png) center/100% 100% no-repeat;border:none;box-shadow:none;border-radius:0;color:#ffe8a8;text-shadow:0 2px 0 #3a0a04}
 button.round{border-radius:50%;padding:0;background:radial-gradient(circle at 38% 30%,#e8543f,#8a1812 72%);border:3px solid #e0b25a;box-shadow:inset 0 0 0 3px #5a2a0a,0 4px 0 #4a0a06;color:#ffe8a8;font-size:clamp(16px,3vw,26px);text-shadow:0 2px 0 #3a0a04}
 button.tabbtn.on{background:rgba(255,215,120,.2);box-shadow:inset 0 0 0 2px #ffd45a}
 .plate{position:absolute;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#6a1d12,#3a0c06);border:2px solid #e0b25a;border-radius:10px;color:#f5e6c4;font:600 clamp(10px,2vw,16px) system-ui;white-space:nowrap;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,220,140,.35)}
@@ -65,14 +65,14 @@ select.hot-sel{position:absolute;background:#3a1a0c;color:#ffe08a;border:2px sol
 <body>
 <div id="rotate">Vui lòng xoay điện thoại về chiều dọc để chơi</div>
 <div id="stage">
-  <img class="bottomboard" src="/_blob/c30261d87f014199340d5d03df317e82" alt="">
-  <img class="titlesign" src="/_blob/6052eb55a5426b7c5fc6d3875554fc4a" alt="Thả Long Châu">
-  <img class="cloud" src="/_blob/a77ecf8a85998563d9d6d885dc9b801a" alt="" style="left:1%;top:21%;width:16%">
-  <img class="cloud c2" src="/_blob/292c63f8268781762280bd7191e81fe1" alt="" style="left:83%;top:25%;width:15%">
-  <img class="cloud c3" src="/_blob/dabe80d9eb5a94787ca535ccc91606a6" alt="" style="left:2%;top:50%;width:13%">
-  <img class="cloud c2" src="/_blob/4e292bbc84bf13208a4a9f043b38d541" alt="" style="left:82%;top:56%;width:17%">
-  <img class="cloud" src="/_blob/e6a5d10bf2ef09ea3b9e7dfed7869294" alt="" style="left:4%;top:36%;width:11%">
-  <img class="cloud c3" src="/_blob/301deb19b83adfaf06bef0c15119031e" alt="" style="left:86%;top:40%;width:11%">
+  <img class="bottomboard" src="img/board_bottom.png" alt="">
+  <img class="titlesign" src="img/title_sign.png" alt="Thả Long Châu">
+  <img class="cloud" src="img/cloud1.png" alt="" style="left:1%;top:21%;width:16%">
+  <img class="cloud c2" src="img/cloud2.png" alt="" style="left:83%;top:25%;width:15%">
+  <img class="cloud c3" src="img/cloud3.png" alt="" style="left:2%;top:50%;width:13%">
+  <img class="cloud c2" src="img/cloud4.png" alt="" style="left:82%;top:56%;width:17%">
+  <img class="cloud" src="img/cloud5.png" alt="" style="left:4%;top:36%;width:11%">
+  <img class="cloud c3" src="img/cloud6.png" alt="" style="left:86%;top:40%;width:11%">
   <button class="hot tabbtn on" data-tab="play" aria-label="Chơi" style="left:21%;top:0.9%;width:13.8%;height:3.7%"></button>
   <button class="hot tabbtn" data-tab="stats" aria-label="Thống kê" style="left:36.8%;top:0.9%;width:18.7%;height:3.7%"></button>
   <button class="hot tabbtn" data-tab="score" aria-label="Điểm và quà" style="left:57.5%;top:0.9%;width:22%;height:3.7%"></button>
@@ -88,7 +88,7 @@ select.hot-sel{position:absolute;background:#3a1a0c;color:#ffe08a;border:2px sol
   <button class="hot round" id="drop1" style="left:43.5%;top:81%;width:13%;height:7.3%">Thả</button>
   <button class="hot skin" id="reset" style="left:65.5%;top:82.5%;width:22%;height:4.3%" aria-label="Làm lại">↻</button>
 
-  <img id="bigGif" class="biggif" src="/_blob/e04406bf057d56af1718aee47595b976" alt="" hidden>
+  <img id="bigGif" class="biggif" src="img/dragon_gif.gif" alt="" hidden>
   <div id="prizeBanner" class="banner" hidden><img id="bannerImg" alt=""><div id="bannerTxt" class="txt" hidden></div></div>
 
   <section id="stats" class="panel" hidden>
@@ -359,7 +359,7 @@ function startMusic() {
 }
 // Tiếng rồng gào: dải tiếng gầm trầm, rung nhẹ, có tiếng thở
 // Tiếng rồng từ file đã tải lên; nếu không phát được thì dùng bản tổng hợp
-const roarAudio = new Audio("/_blob/74453783f791b6ad4d49d11764541c3e");
+const roarAudio = new Audio("img/dragon_roar.webm");
 let roarStop = null;
 function playRoar() {
   try {
@@ -404,10 +404,10 @@ function showPrize(mult) {
   if (mult === 10) { tenUntil = now + 7000; playRoar(); }
   const el = $("prizeBanner"), img = $("bannerImg");
   const src = {
-    "0.5": "/_blob/1f37d863eb3c2bea133760e755dee5d5",
-    "1": "/_blob/bdd8c85d45bf3bec51e625f3f696e1c1",
-    "2": "/_blob/d5d859e009fd68fc1c8cb6ed91b6f98e",
-    "10": "/_blob/4e0a77addc3476376cc0318e634fce47"
+    "0.5": "img/banner_x05.gif",
+    "1": "img/banner_x1.gif",
+    "2": "img/banner_x2.gif",
+    "10": "img/banner_x10.png"
   }[String(mult)];
   if (src) { img.src = src; img.hidden = false; } else { img.hidden = true; }
   const gif = $("bigGif");
@@ -475,7 +475,7 @@ function renderScore() {
 const fireImg = new Image();
 let fireReady = false;
 fireImg.onload = () => { fireReady = true; };
-fireImg.src = "/_blob/4f1f713d98b353bcecb07029aec7bb8f";
+// (ảnh quả bóng lửa không còn dùng)
 
 // Vẽ quả bóng lửa; nếu ảnh chưa tải xong thì vẽ bi vàng tạm
 function drawBall(x, y, g) {
