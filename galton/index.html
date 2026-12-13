@@ -60,6 +60,9 @@ select.hot-sel{position:absolute;background:#3a1a0c;color:#ffe08a;border:2px sol
 .banner .txt.m1{background:linear-gradient(#2a7f8c,#14505a);border-color:#9fe3ee;color:#e6fbff}
 .banner .txt.m2{background:linear-gradient(#e0a526,#8a5a10);border-color:#fff0b0;color:#fff8dc}
 .banner img[hidden],.banner .txt[hidden]{display:none}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;border:clamp(10px,2.4cqw,22px) solid;border-image:repeating-linear-gradient(90deg,#7a140e 0 7px,#a8261c 7px 13px,#5e0e09 13px 19px) 1;box-shadow:inset 0 0 0 2px #f0cf6a,inset 0 0 0 4px #9a7420,inset 0 0 0 6px #ffe9a0,inset 0 0 14px rgba(0,0,0,.6),0 0 0 2px #e8c060,0 0 0 4px #4a0a06}
+.corner{position:absolute;pointer-events:none;z-index:51;width:14%;opacity:.95;animation:drift 9s ease-in-out infinite}
+.corner.c2{animation-duration:11s;animation-delay:-4s}
 </style>
 </head>
 <body>
@@ -73,6 +76,10 @@ select.hot-sel{position:absolute;background:#3a1a0c;color:#ffe08a;border:2px sol
   <img class="cloud c2" src="img/cloud4.png" alt="" style="left:82%;top:56%;width:17%">
   <img class="cloud" src="img/cloud5.png" alt="" style="left:4%;top:36%;width:11%">
   <img class="cloud c3" src="img/cloud6.png" alt="" style="left:86%;top:40%;width:11%">
+  <img class="corner" src="img/cloud1.png" alt="" style="left:1.5%;top:1.5%">
+  <img class="corner c2" src="img/cloud2.png" alt="" style="right:1.5%;top:1.5%">
+  <img class="corner c2" src="img/cloud3.png" alt="" style="left:1.5%;bottom:1.5%">
+  <img class="corner" src="img/cloud4.png" alt="" style="right:1.5%;bottom:1.5%">
   <button class="hot tabbtn on" data-tab="play" aria-label="Chơi" style="left:21%;top:0.9%;width:13.8%;height:3.7%"></button>
   <button class="hot tabbtn" data-tab="stats" aria-label="Thống kê" style="left:36.8%;top:0.9%;width:18.7%;height:3.7%"></button>
   <button class="hot tabbtn" data-tab="score" aria-label="Điểm và quà" style="left:57.5%;top:0.9%;width:22%;height:3.7%"></button>
@@ -177,9 +184,10 @@ let redeemed = [];
 let last = performance.now();
 
 const SHOP = [
-  { name: "Móc khóa lưu niệm", cost: 300 },
-  { name: "Ly sứ lưu niệm", cost: 1000 },
-  { name: "Bộ tranh dân gian", cost: 3000 }
+  { name: "Quà an ủi (kẹo mút, sticker, dây buộc tóc)", cost: 1500 },
+  { name: "Quà nhỏ (bút bi, móc khóa, quạt cầm tay)", cost: 4000 },
+  { name: "Quà vừa (sổ tay, bình nước, gấu mini)", cost: 12000 },
+  { name: "Giải đặc biệt (gấu lớn, loa mini, voucher)", cost: 45000 }
 ];
 
 // Cơ cấu thưởng theo khoảng cách từ giữa (bội số của vé)
@@ -761,7 +769,9 @@ function setDropFromX(clientX) {
   const W = r.width;
   const sxCss = W * 0.94 / (2 * M + 1);
   let d = (clientX - r.left - W / 2) / (N / 2 * sxCss);
-  const lim = 2 * (M - 1) / N;
+  // Bi chỉ được kéo tối đa 3 lần đường kính của bi so với vị trí giữa
+  const diam = 2 * 1.5 * Math.max(3.5, sxCss * 0.35);
+  const lim = (3 * diam) / (N / 2 * sxCss);
   d = Math.max(-lim, Math.min(lim, d));
   $("dropPos").value = d.toFixed(2);
   $("dropPos").dispatchEvent(new Event("input"));
