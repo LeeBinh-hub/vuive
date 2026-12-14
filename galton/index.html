@@ -147,10 +147,10 @@ select.hot-sel{position:absolute;background:#3a1a0c;color:#ffe08a;border:2px sol
     <p class="note">Các ô thưởng được xen kẽ, tính theo bội số vé 1.000 đồng. Trái và phải giống nhau. Đổi điểm lấy quà lưu niệm; thả nhanh không tính điểm.</p>
     <h3>Các ô thưởng (trái và phải đều giống nhau)</h3>
     <div class="list">
-      <div><b style="color:#e8c98a">0.5x vé:</b> cách giữa 4, 6 hoặc 8 ô (hai bên)</div>
-      <div><b style="color:#7fe0ec">1x vé:</b> cách giữa 3, 5 hoặc 7 ô (hai bên)</div>
+      <div><b style="color:#e8c98a">0.5x vé:</b> ô giữa, hoặc cách giữa 4, 6 hoặc 8 ô (hai bên)</div>
+      <div><b style="color:#7fe0ec">1x vé:</b> cách giữa 3 hoặc 5 ô (hai bên)</div>
       <div><b style="color:#ffb35a">2x vé:</b> cách giữa 1 hoặc 9 ô (hai bên)</div>
-      <div><b style="color:#ff6a5a">10x vé:</b> ô giữa, và cách giữa 2 ô (hai bên)</div>
+      <div><b style="color:#ff6a5a">10x vé:</b> cách giữa 2 hoặc 7 ô (hai bên)</div>
     </div>
     <h3>Đổi quà lưu niệm</h3>
     <div class="shop" id="shop"></div>
@@ -192,7 +192,7 @@ const SHOP = [
 
 // Cơ cấu thưởng theo khoảng cách từ giữa (bội số của vé)
 // Các mức thưởng được xen kẽ theo khoảng cách |cột| (đối xứng trái/phải), giữ tỉ lệ trả thưởng khoảng 79%
-const PRIZE_MULT = [10, 2, 10, 1, 0.5, 1, 0.5, 1, 0.5, 2];
+const PRIZE_MULT = [0.5, 2, 10, 1, 0.5, 1, 0.5, 10, 0.5, 2];
 function multOf(col) { const d = Math.abs(col); return d < PRIZE_MULT.length ? PRIZE_MULT[d] : 10; }
 function prizeOf(col) { return Math.round(multOf(col) * COST); }
 
